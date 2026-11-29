@@ -18,6 +18,9 @@ class ConnectionQuerySet(models.QuerySet):
     def accepted(self):
         return self.filter(status=Connection.Status.ACCEPTED)
 
+    def requests_to(self, user):
+        return self.pending().filter(to_user=user)
+
 
 class Connection(models.Model):
     """A connection request from one user to another, which becomes a connection once accepted."""

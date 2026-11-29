@@ -87,6 +87,11 @@ class ConnectionQuerySetTests(ConnectionTestCase):
         self.assertEqual(list(Connection.objects.pending()), [self.alice_bob])
         self.assertEqual(list(Connection.objects.accepted()), [self.carol_alice])
 
+    def test_requests_to_matches_only_pending_requests_sent_to_user(self):
+        Connection.objects.create(from_user=self.bob, to_user=self.carol)
+        self.assertEqual(list(Connection.objects.requests_to(self.bob)), [self.alice_bob])
+        self.assertFalse(Connection.objects.requests_to(self.alice).exists())
+
     def test_methods_chain(self):
         self.assertEqual(
             list(Connection.objects.involving(self.alice).accepted()), [self.carol_alice]
