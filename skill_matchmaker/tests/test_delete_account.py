@@ -7,7 +7,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from skill_matchmaker.models import Comment, Post, Skill, User, UserSkill
+from skill_matchmaker.models import Comment, Post, Reaction, Skill, User, UserSkill
 
 
 class DeleteAccountTests(TestCase):
@@ -35,9 +35,10 @@ class DeleteAccountTests(TestCase):
         self.assertContains(response, 'role="alert"')
         self.assertContains(response, 'class="delete-warning"')
         self.assertContains(response, "Warning: This action cannot be undone")
+        self.assertContains(response, "permanently delete your reactions and skills")
         self.assertContains(
             response,
-            "permanently delete your posts, comments, reactions, and skills",
+            'Your posts and comments will stay, but show "Deleted user" as their author.',
         )
         self.assertContains(response, 'class="delete-actions"')
         self.assertContains(
@@ -54,23 +55,46 @@ class DeleteAccountTests(TestCase):
         self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
         self.assertIn("_auth_user_id", self.client.session)
 
-    def test_correct_password_deletes_account_and_related_content(self):
+    def test_correct_password_deletes_account_skills_and_reactions(self):
         skill = Skill.objects.create(name="Guitar", category="Music")
         UserSkill.objects.create(user=self.user, skill=skill)
         post = Post.objects.create(author=self.user, title="Post", content="Content")
-        Comment.objects.create(author=self.user, post=post, content="Comment")
+        Reaction.objects.create(user=self.user, post=post, emoji=Reaction.Emoji.HEART)
 
         response = self.client.post(reverse("delete_account"), {"password": self.password})
 
         self.assertRedirects(response, reverse("account_deleted"))
         self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
-        self.assertFalse(Post.objects.filter(pk=post.pk).exists())
-        self.assertFalse(Comment.objects.exists())
         self.assertFalse(UserSkill.objects.exists())
+        self.assertFalse(Reaction.objects.exists())
         self.assertNotIn("_auth_user_id", self.client.session)
 
         deleted_response = self.client.get(reverse("account_deleted"))
         self.assertContains(deleted_response, "Your account was deleted")
+
+    def test_correct_password_keeps_posts_and_comments_without_author(self):
+        post = Post.objects.create(author=self.user, title="Post", content="Content")
+        comment = Comment.objects.create(author=self.user, post=post, content="Comment")
+
+        self.client.post(reverse("delete_account"), {"password": self.password})
+
+        post.refresh_from_db()
+        comment.refresh_from_db()
+        self.assertIsNone(post.author)
+        self.assertIsNone(comment.author)
+        self.assertEqual(str(comment), "Comment by Deleted user on Post")
+
+    def test_post_page_shows_deleted_user_as_author(self):
+        reader = User.objects.create_user(email="reader@ilstu.edu", password=self.password)
+        post = Post.objects.create(author=self.user, title="Post", content="Content")
+        Comment.objects.create(author=self.user, post=post, content="Comment")
+        self.client.post(reverse("delete_account"), {"password": self.password})
+
+        self.client.force_login(reader)
+        response = self.client.get(post.get_absolute_url())
+
+        self.assertContains(response, "Deleted user", count=2)
+        self.assertNotContains(response, self.user.email)
 
     def test_user_can_delete_then_re_register_verify_and_log_in(self):
         self.client.post(reverse("delete_account"), {"password": self.password})

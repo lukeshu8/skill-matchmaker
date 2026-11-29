@@ -119,11 +119,11 @@ class EventModelTests(EventTestCase):
         self.location.delete()
         self.assertFalse(CampusLocation.objects.exists())
 
-    def test_deleting_author_deletes_their_events(self):
-        self.make_event()
+    def test_deleting_author_keeps_their_events_without_author(self):
+        event = self.make_event()
         self.author.delete()
-        self.assertFalse(Event.objects.exists())
-        self.assertFalse(Post.objects.exists())
+        event.refresh_from_db()
+        self.assertIsNone(event.author)
 
     def test_deleting_post_deletes_event(self):
         event = self.make_event()
