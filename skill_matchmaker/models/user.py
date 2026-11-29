@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
@@ -17,6 +18,17 @@ class UserManager(BaseUserManager):
         user.set_password(password)
         user.save(using=self._db)
         return user
+
+    def search_by_name(self, text: str):
+        """Active users whose first or last name contains each word of the text."""
+        words = text.split()
+        if not words:
+            return self.none()
+
+        users = self.filter(is_active=True)
+        for word in words:
+            users = users.filter(Q(first_name__icontains=word) | Q(last_name__icontains=word))
+        return users
 
     def create_superuser(self, email: str, password: str | None = None, **extra_fields):
         extra_fields.setdefault("is_superuser", True)

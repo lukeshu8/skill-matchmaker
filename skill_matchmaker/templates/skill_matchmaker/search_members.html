@@ -1,0 +1,29 @@
+{% extends "skill_matchmaker/base.html" %}
+
+{% block title %}Search | Skill Matchmaker{% endblock %}
+
+{% block content %}
+    <h1>Search results for "{{ query }}"</h1>
+
+    <nav class="search-tabs" aria-label="Search results">
+        <a href="{% url 'search_members' %}?q={{ query|urlencode }}" aria-current="page">Members</a>
+    </nav>
+
+    {% for member in members %}
+        <p>{% include "skill_matchmaker/_member_link.html" with member=member only %}</p>
+    {% empty %}
+        <p>No members found</p>
+    {% endfor %}
+
+    {% if is_paginated %}
+        <p>
+            {% if page_obj.has_previous %}
+                <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+            Page {{ page_obj.number }} of {{ paginator.num_pages }}
+            {% if page_obj.has_next %}
+                <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+            {% endif %}
+        </p>
+    {% endif %}
+{% endblock %}

@@ -24,7 +24,7 @@ from .views.connections import (
     DenyConnectionView,
 )
 from .views.home import HomeView
-from .views.members import MemberProfileView
+from .views.members import MemberProfileView, SearchMembersView
 from .views.posts import PostCreateView, PostDeleteView, PostDetailView, PostUpdateView
 from .views.reactions import ReactView
 
@@ -33,6 +33,7 @@ urlpatterns = [
     path("members/<int:pk>/", MemberProfileView.as_view(), name="member_profile"),
     path("members/<int:pk>/connect/", ConnectView.as_view(), name="connect"),
     path("connections/", ConnectionsView.as_view(), name="connections"),
+    path("search/members/", SearchMembersView.as_view(), name="search_members"),
     path("connections/<int:pk>/accept/", AcceptConnectionView.as_view(), name="accept_connection"),
     path("connections/<int:pk>/deny/", DenyConnectionView.as_view(), name="deny_connection"),
     path("posts/new/", PostCreateView.as_view(), name="create_post"),
