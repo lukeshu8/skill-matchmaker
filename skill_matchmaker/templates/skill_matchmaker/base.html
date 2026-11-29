@@ -75,6 +75,38 @@
         margin: 0;
       }
 
+      .nav-search input {
+        border: 0;
+        border-radius: 0.4rem;
+        font: inherit;
+        padding: 0.55rem 0.75rem;
+        width: 14rem;
+      }
+
+      .nav-search input:focus-visible {
+        outline: 3px solid #f6c453;
+        outline-offset: 3px;
+      }
+
+      .search-tabs {
+        border-bottom: 1px solid #dce3e9;
+        display: flex;
+        gap: 1.25rem;
+        margin-bottom: 1rem;
+      }
+
+      .search-tabs a {
+        color: #365b79;
+        font-weight: 700;
+        padding: 0.5rem 0;
+        text-decoration: none;
+      }
+
+      .search-tabs a[aria-current="page"] {
+        border-bottom: 3px solid #17324d;
+        color: #17324d;
+      }
+
       .nav-actions button {
         background: #fff;
         border: 0;
@@ -483,6 +515,9 @@
         {% if user.is_authenticated %}
         <a class="site-brand" href="{% url 'home' %}">Skill Matchmaker</a>
         <div class="nav-actions">
+          <form class="nav-search" method="get" action="{% url 'search_members' %}" role="search">
+            <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search members" aria-label="Search members by name" />
+          </form>
           <a href="{% url 'home' %}">Home</a>
           <a href="{% url 'create_post' %}">+ New post</a>
           <a href="{% url 'connections' %}">Connections</a>
