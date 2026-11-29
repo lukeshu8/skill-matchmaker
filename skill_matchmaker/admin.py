@@ -85,15 +85,15 @@ class CampusLocationAdmin(admin.ModelAdmin):
 
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
-    list_display = ["author", "post", "created_at"]
+    list_display = ["author", "post", "parent", "created_at"]
     search_fields = ["author__email", "post__title", "content"]
 
 
 @admin.register(Reaction)
 class ReactionAdmin(admin.ModelAdmin):
-    list_display = ["emoji", "user", "post", "created_at"]
+    list_display = ["emoji", "user", "post", "comment", "created_at"]
     list_filter = ["emoji"]
-    search_fields = ["user__email", "post__title"]
+    search_fields = ["user__email", "post__title", "comment__content"]
 
 
 @admin.register(Connection)

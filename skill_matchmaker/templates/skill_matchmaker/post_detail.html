@@ -26,20 +26,23 @@
 
         <section class="comments" aria-labelledby="comments-heading">
             <h2 id="comments-heading">Comments</h2>
-            {% for comment in post.comments.all %}
-                <article class="comment">
-                    <p class="comment-meta">
-                        <strong>{% include "skill_matchmaker/_member_link.html" with member=comment.author only %}</strong>
-                        <span aria-hidden="true">&middot;</span>
-                        <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"F j, Y" }}</time>
-                    </p>
-                    <div class="comment-content">{{ comment.content|linebreaks }}</div>
-                </article>
+            {% for comment in comments %}
+                <div class="comment-thread">
+                    {% include "skill_matchmaker/_comment.html" %}
+                    {% if comment.thread_replies %}
+                        <details class="comment-replies" {% if comment.thread_open %}open{% endif %}>
+                            <summary>{{ comment.thread_replies|length }} repl{{ comment.thread_replies|length|pluralize:"y,ies" }}</summary>
+                            {% for reply in comment.thread_replies %}
+                                {% include "skill_matchmaker/_comment.html" with comment=reply %}
+                            {% endfor %}
+                        </details>
+                    {% endif %}
+                </div>
             {% empty %}
                 <p class="comments-empty">No comments yet.</p>
             {% endfor %}
 
-            <form class="comment-form" method="post">
+            <form class="comment-form" method="post" action="{{ post.get_absolute_url }}">
                 {% csrf_token %}
                 {{ form }}
                 <button type="submit">Add comment</button>

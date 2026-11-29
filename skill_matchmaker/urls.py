@@ -25,8 +25,8 @@ from .views.connections import (
 )
 from .views.home import HomeView
 from .views.members import MemberProfileView, SearchMembersView
-from .views.posts import PostCreateView, PostDeleteView, PostDetailView, PostUpdateView
-from .views.reactions import ReactView
+from .views.posts import PostCreateView, PostDeleteView, PostDetailView, PostUpdateView, ReplyView
+from .views.reactions import CommentReactView, ReactView
 
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
@@ -41,6 +41,12 @@ urlpatterns = [
     path("posts/<int:pk>/delete/", PostDeleteView.as_view(), name="delete_post"),
     path("posts/<int:pk>/edit/", PostUpdateView.as_view(), name="edit_post"),
     path("posts/<int:pk>/react", ReactView.as_view(), name="react"),
+    path(
+        "posts/<int:pk>/comments/<int:comment_pk>/reply/",
+        ReplyView.as_view(),
+        name="reply_comment",
+    ),
+    path("comments/<int:pk>/react/", CommentReactView.as_view(), name="react_comment"),
     path("accounts/register/", RegisterView.as_view(), name="register"),
     path("accounts/activate/resend/", ResendActivationView.as_view(), name="resend_activation"),
     path("accounts/activate/<uidb64>/<token>/", ActivateView.as_view(), name="activate"),

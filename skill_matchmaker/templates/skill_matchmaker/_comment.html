@@ -1,0 +1,17 @@
+<article class="comment" id="comment-{{ comment.pk }}">
+    <p class="comment-meta">
+        <strong>{% include "skill_matchmaker/_member_link.html" with member=comment.author only %}</strong>
+        <span aria-hidden="true">&middot;</span>
+        <time datetime="{{ comment.created_at|date:'c' }}">{{ comment.created_at|date:"F j, Y" }}</time>
+    </p>
+    <div class="comment-content">{{ comment.content|linebreaks }}</div>
+    {% include "skill_matchmaker/_reactions.html" with reactions=comment.reaction_list %}
+    <details class="reply-composer" {% if comment.reply_form.is_bound %}open{% endif %}>
+        <summary>Reply</summary>
+        <form class="comment-form" method="post" action="{% url 'reply_comment' post.pk comment.pk %}#comment-{{ comment.pk }}" novalidate>
+            {% csrf_token %}
+            {{ comment.reply_form }}
+            <button type="submit">Post reply</button>
+        </form>
+    </details>
+</article>
