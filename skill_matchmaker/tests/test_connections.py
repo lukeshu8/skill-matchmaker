@@ -312,6 +312,9 @@ class ConnectionsViewTests(ConnectionTestCase):
         accept_url = reverse("accept_connection", args=[received.pk])
         self.assertContains(response, f'action="{accept_url}"')
         self.assertContains(response, '<button type="submit">Accept</button>', count=1, html=True)
+        deny_url = reverse("deny_connection", args=[received.pk])
+        self.assertContains(response, f'action="{deny_url}"')
+        self.assertContains(response, '<button type="submit">Deny</button>', count=1, html=True)
 
     def test_accepted_requests_are_not_listed_as_requests(self):
         Connection.objects.create(
@@ -402,3 +405,74 @@ class AcceptConnectionViewTests(ConnectionTestCase):
         self.client.force_login(self.bob)
         response = self.client.get(reverse("connections"))
         self.assertEqual(response.context["connected_users"], [self.alice])
+
+
+class DenyConnectionViewTests(ConnectionTestCase):
+    def setUp(self):
+        super().setUp()
+        self.pending_request = Connection.objects.create(from_user=self.bob, to_user=self.alice)
+        self.url = reverse("deny_connection", args=[self.pending_request.pk])
+        self.client.force_login(self.alice)
+
+    def assertStillPending(self):
+        self.pending_request.refresh_from_db()
+        self.assertEqual(self.pending_request.status, Connection.Status.PENDING)
+
+    def test_anonymous_post_redirects_to_login(self):
+        self.client.logout()
+        response = self.client.post(self.url)
+        self.assertRedirects(
+            response, f"{reverse('login')}?next={self.url}", fetch_redirect_response=False
+        )
+        self.assertStillPending()
+
+    def test_get_not_allowed(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 405)
+        self.assertStillPending()
+
+    def test_post_deletes_request_and_redirects(self):
+        response = self.client.post(self.url)
+        self.assertRedirects(response, reverse("connections"))
+        self.assertFalse(Connection.objects.exists())
+
+    def test_sender_cannot_deny_own_request(self):
+        self.client.force_login(self.bob)
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 404)
+        self.assertStillPending()
+
+    def test_unrelated_user_cannot_deny(self):
+        self.client.force_login(self.carol)
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 404)
+        self.assertStillPending()
+
+    def test_accepted_connection_returns_404_and_stays(self):
+        self.pending_request.accept()
+        response = self.client.post(self.url)
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(Connection.objects.accepted().exists())
+
+    def test_nonexistent_request_returns_404(self):
+        missing_pk = Connection.objects.order_by("-pk").first().pk + 1  # type: ignore
+        response = self.client.post(reverse("deny_connection", args=[missing_pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_denying_does_not_connect_users(self):
+        response = self.client.post(self.url, follow=True)
+        self.assertEqual(list(response.context["requests"]), [])
+        self.assertEqual(response.context["connected_users"], [])
+
+        self.client.force_login(self.bob)
+        response = self.client.get(reverse("connections"))
+        self.assertEqual(response.context["connected_users"], [])
+
+    def test_sender_can_send_a_new_request_after_denial(self):
+        self.client.post(self.url)
+        self.client.force_login(self.bob)
+        self.client.post(reverse("connect", args=[self.alice.pk]))
+        new_request = Connection.objects.get()
+        self.assertEqual(new_request.from_user, self.bob)
+        self.assertEqual(new_request.to_user, self.alice)
+        self.assertEqual(new_request.status, Connection.Status.PENDING)

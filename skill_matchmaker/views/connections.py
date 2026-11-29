@@ -51,3 +51,15 @@ class AcceptConnectionView(LoginRequiredMixin, SingleObjectMixin, View):
     def post(self, request, *args, **kwargs):
         self.get_object().accept()
         return redirect("connections")
+
+
+class DenyConnectionView(LoginRequiredMixin, SingleObjectMixin, View):
+    """Denies a pending request sent to the logged-in user. Only allows POST."""
+
+    def get_queryset(self):
+        # get_object() looks up the URL's pk only in these rows, so other requests return 404
+        return Connection.objects.requests_to(self.request.user)
+
+    def post(self, request, *args, **kwargs):
+        self.get_object().deny()
+        return redirect("connections")

@@ -15,6 +15,10 @@
             {% csrf_token %}
             <button type="submit">Accept</button>
         </form>
+        <form method="post" action="{% url 'deny_connection' connection.pk %}">
+            {% csrf_token %}
+            <button type="submit">Deny</button>
+        </form>
     {% empty %}
         <p>No pending requests.</p>
     {% endfor %}
