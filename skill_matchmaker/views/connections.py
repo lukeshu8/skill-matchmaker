@@ -31,9 +31,7 @@ class ConnectionsView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
 
-        context["requests"] = (
-            Connection.objects.pending().filter(to_user=user).select_related("from_user")
-        )
+        context["requests"] = Connection.objects.requests_to(user).select_related("from_user")
         connections = (
             Connection.objects.accepted().involving(user).select_related("from_user", "to_user")
         )
@@ -47,9 +45,21 @@ class AcceptConnectionView(LoginRequiredMixin, SingleObjectMixin, View):
     """Accepts a pending request sent to the logged-in user. Only allows POST."""
 
     def get_queryset(self):
-        # Limiting the queryset means get_object() returns 404 for any other request
-        return Connection.objects.pending().filter(to_user=self.request.user)
+        # get_object() looks up the URL's pk only in these rows, so other requests return 404
+        return Connection.objects.requests_to(self.request.user)
 
     def post(self, request, *args, **kwargs):
         self.get_object().accept()
+        return redirect("connections")
+
+
+class DenyConnectionView(LoginRequiredMixin, SingleObjectMixin, View):
+    """Denies a pending request sent to the logged-in user. Only allows POST."""
+
+    def get_queryset(self):
+        # get_object() looks up the URL's pk only in these rows, so other requests return 404
+        return Connection.objects.requests_to(self.request.user)
+
+    def post(self, request, *args, **kwargs):
+        self.get_object().deny()
         return redirect("connections")
