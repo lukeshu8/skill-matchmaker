@@ -7,6 +7,7 @@ from .models import (
     Comment,
     Connection,
     Event,
+    EventRequest,
     Post,
     Reaction,
     Skill,
@@ -74,6 +75,12 @@ class EventAdmin(admin.ModelAdmin):
     list_display = ["title", "author", "skill", "starts_at", "location", "meeting_link"]
     list_filter = ["skill", "location"]
     search_fields = ["title", "content", "author__email", "skill__name"]
+
+
+@admin.register(EventRequest)
+class EventRequestAdmin(admin.ModelAdmin):
+    list_display = ["requester", "host", "skill", "created_at"]
+    search_fields = ["requester__email", "host__email", "skill__name"]
 
 
 @admin.register(CampusLocation)
