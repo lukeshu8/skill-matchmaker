@@ -24,6 +24,10 @@
         <div class="post-detail-content">{{ post.content|linebreaks }}</div>
         {% include "skill_matchmaker/_reactions.html" with reactions=reaction_list %}
 
+        {% if event %}
+            {% include "skill_matchmaker/_rsvps.html" %}
+        {% endif %}
+
         <section class="comments" aria-labelledby="comments-heading">
             <h2 id="comments-heading">Comments</h2>
             {% for comment in post.comments.all %}

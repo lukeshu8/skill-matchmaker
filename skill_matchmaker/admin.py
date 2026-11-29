@@ -2,6 +2,7 @@ from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from .models import (
+    RSVP,
     Admin,
     CampusLocation,
     Comment,
@@ -94,6 +95,12 @@ class ReactionAdmin(admin.ModelAdmin):
     list_display = ["emoji", "user", "post", "created_at"]
     list_filter = ["emoji"]
     search_fields = ["user__email", "post__title"]
+
+
+@admin.register(RSVP)
+class RSVPAdmin(admin.ModelAdmin):
+    list_display = ["user", "event", "created_at"]
+    search_fields = ["user__email", "event__title"]
 
 
 @admin.register(Connection)

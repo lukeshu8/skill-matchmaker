@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 
 from .post import Post
 from .skill import Skill
@@ -51,3 +52,7 @@ class Event(Post):
                 violation_error_message="Add a location or a meeting link.",
             ),
         ]
+
+    def has_started(self):
+        """True once the start time has passed, which closes RSVPs."""
+        return self.starts_at <= timezone.now()

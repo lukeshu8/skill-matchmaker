@@ -5,7 +5,7 @@ from django.views.generic.edit import FormMixin
 
 from ..forms.comments import CommentForm
 from ..forms.posts import PostForm
-from ..models import Post
+from ..models import Event, Post
 
 
 class PostDetailView(LoginRequiredMixin, FormMixin, DetailView):
@@ -17,6 +17,14 @@ class PostDetailView(LoginRequiredMixin, FormMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["reaction_list"] = self.object.reaction_summary(self.request.user)
+
+        # Events are posts too, so check whether this post is an event
+        event = Event.objects.filter(pk=self.object.pk).first()
+        if event is not None:
+            context["event"] = event
+            context["rsvps"] = event.rsvps.select_related("user")
+            context["has_rsvped"] = event.rsvps.filter(user=self.request.user).exists()
+
         return context
 
     def post(self, request, *args, **kwargs):

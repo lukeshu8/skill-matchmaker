@@ -3,5 +3,6 @@ from .connection import Connection
 from .event import CampusLocation, Event
 from .post import Post
 from .reaction import Reaction
+from .rsvp import RSVP
 from .skill import Skill, UserSkill
 from .user import Admin, User
