@@ -516,7 +516,7 @@
         <a class="site-brand" href="{% url 'home' %}">Skill Matchmaker</a>
         <div class="nav-actions">
           <form class="nav-search" method="get" action="{% url 'search_members' %}" role="search">
-            <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search members" aria-label="Search members by name" />
+            <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search" aria-label="Search" />
           </form>
           <a href="{% url 'home' %}">Home</a>
           <a href="{% url 'create_post' %}">+ New post</a>
