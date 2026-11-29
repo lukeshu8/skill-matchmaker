@@ -9,7 +9,8 @@ class Comment(models.Model):
 
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
         related_name="comments",
     )
     post = models.ForeignKey(
@@ -25,4 +26,4 @@ class Comment(models.Model):
         ordering = ["created_at"]  # Oldest first, so comments read like a conversation
 
     def __str__(self):
-        return f"Comment by {self.author} on {self.post}"
+        return f"Comment by {self.author or 'Deleted user'} on {self.post}"
