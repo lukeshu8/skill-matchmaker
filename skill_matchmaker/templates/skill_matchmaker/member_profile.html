@@ -17,6 +17,14 @@
                 <div>
                     <p class="member-profile-label">Member profile</p>
                     <h1 id="member-name">{{ member_name }}</h1>
+                    <p class="member-reputation">
+                        {% if reputation.count %}
+                            Reputation: {{ reputation.average|floatformat:1 }} out of 5 stars
+                            ({{ reputation.count }} review{{ reputation.count|pluralize }})
+                        {% else %}
+                            No reviews yet
+                        {% endif %}
+                    </p>
                 </div>
                 {% if member != user %}
                     <div class="member-connect">

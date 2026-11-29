@@ -1,7 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import DetailView, ListView
 
-from ..models import Connection, User
+from ..models import Connection, Review, User
 
 
 class MemberProfileView(LoginRequiredMixin, DetailView):
@@ -15,6 +15,7 @@ class MemberProfileView(LoginRequiredMixin, DetailView):
         context = super().get_context_data(**kwargs)
         # None when there is no request or connection between the viewer and this member
         context["connection"] = Connection.objects.between(self.request.user, self.object).first()
+        context["reputation"] = Review.reputation_of(self.object)
         return context
 
 

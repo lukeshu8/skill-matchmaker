@@ -1,10 +1,13 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponseForbidden
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, UpdateView
 from django.views.generic.edit import FormMixin
 
 from ..forms.comments import CommentForm
 from ..forms.posts import PostForm
+from ..forms.reviews import ReviewForm
 from ..models import Event, Post
 
 
@@ -24,6 +27,10 @@ class PostDetailView(LoginRequiredMixin, FormMixin, DetailView):
             context["event"] = event
             context["rsvps"] = event.rsvps.select_related("user")
             context["has_rsvped"] = event.rsvps.filter(user=self.request.user).exists()
+            context["my_review"] = event.reviews.filter(reviewer=self.request.user).first()
+            context["can_review"] = event.can_be_reviewed_by(self.request.user)
+            # ReviewEventView passes in a form with errors; otherwise start with an empty one
+            context["review_form"] = kwargs.get("review_form") or ReviewForm()
 
         return context
 
@@ -44,6 +51,33 @@ class PostDetailView(LoginRequiredMixin, FormMixin, DetailView):
     def get_success_url(self):
         # Redirecting means refreshing the page won't post the comment twice
         return self.object.get_absolute_url()
+
+
+class ReviewEventView(PostDetailView):
+    """Saves a review of an event's host. Only allows POST."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        event = get_object_or_404(Event, pk=self.object.pk)  # 404 if the post isn't an event
+
+        if not event.can_be_reviewed_by(request.user):
+            return HttpResponseForbidden()
+
+        form = ReviewForm(request.POST)
+        if not form.is_valid():
+            # Show the event page again with the review form's errors
+            return self.render_to_response(self.get_context_data(review_form=form))
+
+        form.instance.event = event
+        form.instance.reviewer = request.user
+        form.save()
+        return redirect(event)
+
+    def get_form(self, form_class=None):
+        # Keep the comment form empty, since this view only handles the review form
+        return self.get_form_class()()
 
 
 class PostDeleteView(LoginRequiredMixin, DeleteView):
