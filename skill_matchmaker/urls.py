@@ -27,7 +27,13 @@ from .views.event_requests import DismissEventRequestView, EventRequestsView
 from .views.events import RSVPView
 from .views.home import HomeView
 from .views.members import MemberProfileView, RequestEventView, SearchMembersView
-from .views.posts import PostCreateView, PostDeleteView, PostDetailView, PostUpdateView
+from .views.posts import (
+    PostCreateView,
+    PostDeleteView,
+    PostDetailView,
+    PostUpdateView,
+    ReviewEventView,
+)
 from .views.reactions import ReactView
 
 urlpatterns = [
@@ -51,6 +57,7 @@ urlpatterns = [
     path("posts/<int:pk>/edit/", PostUpdateView.as_view(), name="edit_post"),
     path("posts/<int:pk>/react", ReactView.as_view(), name="react"),
     path("events/<int:pk>/rsvp/", RSVPView.as_view(), name="rsvp"),
+    path("events/<int:pk>/review/", ReviewEventView.as_view(), name="review_event"),
     path("accounts/register/", RegisterView.as_view(), name="register"),
     path("accounts/activate/resend/", ResendActivationView.as_view(), name="resend_activation"),
     path("accounts/activate/<uidb64>/<token>/", ActivateView.as_view(), name="activate"),

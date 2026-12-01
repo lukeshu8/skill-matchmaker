@@ -11,6 +11,7 @@ from .models import (
     EventRequest,
     Post,
     Reaction,
+    Review,
     Skill,
     User,
     UserSkill,
@@ -102,6 +103,13 @@ class ReactionAdmin(admin.ModelAdmin):
     list_display = ["emoji", "user", "post", "created_at"]
     list_filter = ["emoji"]
     search_fields = ["user__email", "post__title"]
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ["reviewer", "event", "rating", "created_at"]
+    list_filter = ["rating"]
+    search_fields = ["reviewer__email", "event__title", "comment"]
 
 
 @admin.register(RSVP)
