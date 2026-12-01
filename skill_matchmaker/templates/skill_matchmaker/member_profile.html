@@ -67,6 +67,24 @@
                     </ul>
                 </section>
             </div>
+
+            {% if can_request_event %}
+                <section class="member-request-event" aria-labelledby="request-event-heading">
+                    <h2 id="request-event-heading">Request event</h2>
+                    <p>Ask {{ member_name }} to host an event for a skill they teach.</p>
+                    <form method="post" action="{% url 'request_event' member.pk %}">
+                        {% csrf_token %}
+                        {{ form }}
+                        <button type="submit">Request event</button>
+                    </form>
+                    {% if waiting_requests %}
+                        <p class="member-empty">
+                            Waiting for a reply:
+                            {% for event_request in waiting_requests %}{{ event_request.skill.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                        </p>
+                    {% endif %}
+                </section>
+            {% endif %}
         </article>
     {% endwith %}
 {% endblock %}
