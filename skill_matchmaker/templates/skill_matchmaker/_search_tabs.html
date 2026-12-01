@@ -1,5 +1,5 @@
 <nav class="search-tabs" aria-label="Search results">
     {% for tab in tabs %}
-        <a href="{{ tab.url }}"{% if tab.is_current %} aria-current="page"{% endif %}>{{ tab.label }}</a>
+        <a href="{{ tab.url }}"{% if tab.is_current %} aria-current="page"{% endif %}>{{ tab.label }} ({{ tab.count }})</a>
     {% endfor %}
 </nav>

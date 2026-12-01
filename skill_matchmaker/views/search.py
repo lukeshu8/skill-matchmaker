@@ -3,7 +3,9 @@ from urllib.parse import urlencode
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import QuerySet
+from django.shortcuts import redirect
 from django.urls import reverse
+from django.views import View
 from django.views.generic import ListView
 
 from ..models import Post, User
@@ -54,7 +56,7 @@ _TABS = (_MEMBERS, _POSTS)
 
 
 class SearchResultsView(LoginRequiredMixin, ListView):
-    """Lists one tab's results, 20 per page, under a tab bar of every tab."""
+    """Lists one tab's results, 20 per page, under a tab bar that counts every tab."""
 
     tab: _SearchTab
     paginate_by = 20
@@ -73,6 +75,7 @@ class SearchResultsView(LoginRequiredMixin, ListView):
             {
                 "label": tab.label,
                 "url": tab.url(self.query),
+                "count": tab.results(self.query, self.request.user).count(),
                 "is_current": tab.url_name == self.tab.url_name,
             }
             for tab in _TABS
@@ -90,3 +93,20 @@ class SearchPostsView(SearchResultsView):
     tab = _POSTS
     context_object_name = "posts"
     template_name = "skill_matchmaker/search_posts.html"
+
+
+class SearchView(LoginRequiredMixin, View):
+    """Opens the first tab with results, or the default tab when none have any."""
+
+    def get(self, request):
+        query = request.GET.get("q", "").strip()
+        tab = self._first_tab_with_results(query, request.user)
+        return redirect(tab.url(query))
+
+    def _first_tab_with_results(self, query: str, user) -> _SearchTab:
+        # Search for the first tab with results
+        for tab in _TABS:
+            if tab.results(query, user).exists():
+                return tab
+        # No tab has results, return the first tab
+        return _TABS[0]

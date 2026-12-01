@@ -36,7 +36,7 @@ from .views.posts import (
     ReviewEventView,
 )
 from .views.reactions import CommentReactView, ReactView
-from .views.search import SearchMembersView, SearchPostsView
+from .views.search import SearchMembersView, SearchPostsView, SearchView
 
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
@@ -44,6 +44,7 @@ urlpatterns = [
     path("members/<int:pk>/connect/", ConnectView.as_view(), name="connect"),
     path("members/<int:pk>/request-event/", RequestEventView.as_view(), name="request_event"),
     path("connections/", ConnectionsView.as_view(), name="connections"),
+    path("search/", SearchView.as_view(), name="search"),
     path("search/members/", SearchMembersView.as_view(), name="search_members"),
     path("search/posts/", SearchPostsView.as_view(), name="search_posts"),
     path("connections/<int:pk>/accept/", AcceptConnectionView.as_view(), name="accept_connection"),

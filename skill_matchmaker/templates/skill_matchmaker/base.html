@@ -588,7 +588,7 @@
         {% if user.is_authenticated %}
         <div class="nav-actions">
           <a class="site-brand" href="{% url 'home' %}">Skill Matchmaker</a>
-          <form class="nav-search" method="get" action="{% url 'search_members' %}" role="search">
+          <form class="nav-search" method="get" action="{% url 'search' %}" role="search">
             <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search" aria-label="Search" />
           </form>
           <a href="{% url 'create_post' %}">+ New post</a>

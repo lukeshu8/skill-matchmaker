@@ -1,6 +1,7 @@
 """Test created by Nathan Hilbert"""
 
 from django.test import TestCase
+from django.urls import reverse
 
 from skill_matchmaker.models import Post, User
 
@@ -57,3 +58,29 @@ class SearchByTitleTests(TestCase):
     # Basis path 3
     def test_every_word_must_match(self):
         self.assertMatches("python intro", [self.intro])
+
+
+class SearchViewTests(TestCase):
+    """Basis path tests for SearchView, which opens the first search tab with results."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(email="me@ilstu.edu", first_name="Sam")
+        User.objects.create_user(email="ada@ilstu.edu", first_name="Ada", last_name="Lovelace")
+        Post.objects.create(author=self.user, title="Intro to Python", content="Basics")
+        self.client.force_login(self.user)
+
+    def assertOpens(self, text, url_name):
+        response = self.client.get(reverse("search"), {"q": text})
+        self.assertRedirects(response, f"{reverse(url_name)}?q={text}")
+
+    # Basis path 1
+    def test_member_results_open_members(self):
+        self.assertOpens("ada", "search_members")
+
+    # Basis path 2
+    def test_only_post_results_open_posts(self):
+        self.assertOpens("intro", "search_posts")
+
+    # Basis path 3
+    def test_no_results_open_members(self):
+        self.assertOpens("zzz", "search_members")
