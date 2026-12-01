@@ -1,0 +1,22 @@
+<section class="rsvps" aria-labelledby="rsvps-heading">
+    <h2 id="rsvps-heading">RSVPs ({{ rsvps|length }})</h2>
+
+    {% if event.has_started %}
+        <p class="rsvps-closed">This event has started, so RSVPs are closed.</p>
+    {% elif event.author != user %}
+        <form method="post" action="{% url 'rsvp' event.pk %}">
+            {% csrf_token %}
+            <button type="submit" aria-pressed="{% if has_rsvped %}true{% else %}false{% endif %}">
+                {% if has_rsvped %}Cancel RSVP{% else %}RSVP{% endif %}
+            </button>
+        </form>
+    {% endif %}
+
+    <ul class="rsvp-list">
+        {% for rsvp in rsvps %}
+            <li>{% include "skill_matchmaker/_member_link.html" with member=rsvp.user only %}</li>
+        {% empty %}
+            <li class="rsvps-empty">No RSVPs yet.</li>
+        {% endfor %}
+    </ul>
+</section>

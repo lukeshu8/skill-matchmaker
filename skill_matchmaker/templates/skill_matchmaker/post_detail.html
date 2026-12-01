@@ -25,6 +25,10 @@
         {% include "skill_matchmaker/_reactions.html" with reactions=reaction_list %}
         {% include "skill_matchmaker/_share_button.html" with url=share_url only %}
 
+        {% if event %}
+            {% include "skill_matchmaker/_rsvps.html" %}
+        {% endif %}
+
         <section class="comments" aria-labelledby="comments-heading">
             <h2 id="comments-heading">Comments</h2>
             {% for comment in post.comments.all %}
