@@ -21,6 +21,7 @@
             {% endif %}
             <a class="post-comment-link" href="{{ post.get_absolute_url }}">Comment</a>
             {% include "skill_matchmaker/_reactions.html" with reactions=post.reaction_list %}
+            {% include "skill_matchmaker/_share_button.html" with url=post.share_url only %}
         </article>
     {% empty %}
         <p>No posts yet.</p>
