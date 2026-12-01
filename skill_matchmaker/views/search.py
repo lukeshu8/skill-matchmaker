@@ -6,7 +6,7 @@ from django.db.models import QuerySet
 from django.urls import reverse
 from django.views.generic import ListView
 
-from ..models import User
+from ..models import Post, User
 
 
 class _SearchTab(ABC):
@@ -34,9 +34,23 @@ class _MemberTab(_SearchTab):
         )
 
 
+class _PostTab(_SearchTab):
+    label = "Posts"
+    url_name = "search_posts"
+
+    def results(self, query: str, user) -> QuerySet:
+        # pk breaks ties so a post can't show up on two pages
+        return (
+            Post.objects.search_by_title(query)
+            .select_related("author")
+            .order_by("-created_at", "-pk")
+        )
+
+
 _MEMBERS = _MemberTab()
+_POSTS = _PostTab()
 # The first tab is the default
-_TABS = (_MEMBERS,)
+_TABS = (_MEMBERS, _POSTS)
 
 
 class SearchResultsView(LoginRequiredMixin, ListView):
@@ -70,3 +84,9 @@ class SearchMembersView(SearchResultsView):
     tab = _MEMBERS
     context_object_name = "members"
     template_name = "skill_matchmaker/search_members.html"
+
+
+class SearchPostsView(SearchResultsView):
+    tab = _POSTS
+    context_object_name = "posts"
+    template_name = "skill_matchmaker/search_posts.html"
