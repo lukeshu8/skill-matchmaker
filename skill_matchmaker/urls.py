@@ -26,7 +26,7 @@ from .views.connections import (
 from .views.event_requests import DismissEventRequestView, EventRequestsView
 from .views.events import RSVPView
 from .views.home import HomeView
-from .views.members import MemberProfileView, RequestEventView, SearchMembersView
+from .views.members import MemberProfileView, RequestEventView
 from .views.posts import (
     PostCreateView,
     PostDeleteView,
@@ -36,6 +36,7 @@ from .views.posts import (
     ReviewEventView,
 )
 from .views.reactions import CommentReactView, ReactView
+from .views.search import SearchMembersView
 
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),

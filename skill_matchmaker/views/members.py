@@ -1,7 +1,7 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
-from django.views.generic import DetailView, ListView
+from django.views.generic import DetailView
 
 from ..forms.event_requests import EventRequestForm
 from ..models import Connection, Review, User
@@ -53,24 +53,3 @@ class RequestEventView(MemberProfileView):
         request.user.event_requests_sent.create(host=self.object, skill=form.cleaned_data["skill"])
         # Redirecting means refreshing the page won't send the request twice
         return redirect(self.object)
-
-
-class SearchMembersView(LoginRequiredMixin, ListView):
-    """Lists other members whose name matches the search, 20 per page."""
-
-    context_object_name = "members"
-    paginate_by = 20
-    template_name = "skill_matchmaker/search_members.html"
-
-    def get_queryset(self):
-        self.query = self.request.GET.get("q", "").strip()
-        return (
-            User.objects.search_by_name(self.query)
-            .exclude(pk=self.request.user.pk)
-            .order_by("last_name", "first_name", "pk")
-        )
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["query"] = self.query
-        return context
