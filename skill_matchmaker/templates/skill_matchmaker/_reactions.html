@@ -1,6 +1,6 @@
-<form class="reactions" method="post" action="{% url 'react' post.pk %}">
+<form class="reactions" method="post" action="{% if comment %}{% url 'react_comment' comment.pk %}{% else %}{% url 'react' post.pk %}{% endif %}">
     {% csrf_token %}
-    <input type="hidden" name="next" value="{{ request.path }}">
+    <input type="hidden" name="next" value="{% if comment %}{{ comment.get_absolute_url }}{% else %}{{ reaction_next_url|default:request.path }}{% endif %}">
     {% for r in reactions %}
     <button type="submit" name="emoji" value="{{ r.value }}"
         aria-pressed="{% if r.picked %}true{% else %}false{% endif %}">

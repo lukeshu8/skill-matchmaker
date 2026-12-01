@@ -32,9 +32,10 @@ from .views.posts import (
     PostDeleteView,
     PostDetailView,
     PostUpdateView,
+    ReplyView,
     ReviewEventView,
 )
-from .views.reactions import ReactView
+from .views.reactions import CommentReactView, ReactView
 
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
@@ -58,6 +59,12 @@ urlpatterns = [
     path("posts/<int:pk>/react", ReactView.as_view(), name="react"),
     path("events/<int:pk>/rsvp/", RSVPView.as_view(), name="rsvp"),
     path("events/<int:pk>/review/", ReviewEventView.as_view(), name="review_event"),
+    path(
+        "posts/<int:pk>/comments/<int:comment_pk>/reply/",
+        ReplyView.as_view(),
+        name="reply_comment",
+    ),
+    path("comments/<int:pk>/react/", CommentReactView.as_view(), name="react_comment"),
     path("accounts/register/", RegisterView.as_view(), name="register"),
     path("accounts/activate/resend/", ResendActivationView.as_view(), name="resend_activation"),
     path("accounts/activate/<uidb64>/<token>/", ActivateView.as_view(), name="activate"),

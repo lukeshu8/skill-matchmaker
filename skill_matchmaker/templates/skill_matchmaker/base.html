@@ -401,6 +401,48 @@
         width: 100%;
       }
 
+      .comment-replies {
+        border-left: 3px solid #dce3e9;
+        margin: 0.75rem 0 1.25rem;
+        padding-left: clamp(0.75rem, 3vw, 1.5rem);
+      }
+
+      .comments summary {
+        color: #365b79;
+        cursor: pointer;
+        font-weight: 700;
+        padding: 0.4rem 0;
+      }
+
+      .comments summary:focus-visible {
+        outline: 3px solid #f6c453;
+        outline-offset: 3px;
+      }
+
+      .reply-composer .comment-form {
+        margin-top: 0.5rem;
+      }
+
+      .comments .reactions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.75rem;
+      }
+
+      .comments .reactions button {
+        background: #e7eef5;
+        border: 2px solid transparent;
+        color: #17324d;
+        padding: 0.35rem 0.65rem;
+      }
+
+      .comments .reactions button:hover,
+      .comments .reactions button[aria-pressed="true"] {
+        border-color: #365b79;
+        background: #d7e5f1;
+      }
+
       .member-link {
         color: inherit;
         font-weight: 600;
