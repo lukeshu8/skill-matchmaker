@@ -82,7 +82,7 @@
         border-radius: 0.4rem;
         font: inherit;
         padding: 0.55rem 0.75rem;
-        width: 14rem;
+        width: 10rem;
       }
 
       .nav-search input:focus-visible {
@@ -586,12 +586,11 @@
     <header class="site-header">
       <nav class="site-nav" aria-label="Main navigation">
         {% if user.is_authenticated %}
-        <a class="site-brand" href="{% url 'home' %}">Skill Matchmaker</a>
         <div class="nav-actions">
+          <a class="site-brand" href="{% url 'home' %}">Skill Matchmaker</a>
           <form class="nav-search" method="get" action="{% url 'search_members' %}" role="search">
             <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search" aria-label="Search" />
           </form>
-          <a href="{% url 'home' %}">Home</a>
           <a href="{% url 'create_post' %}">+ New post</a>
           <a href="{% url 'connections' %}">Connections</a>
           <a href="{% url 'event_requests' %}">Event requests</a>
