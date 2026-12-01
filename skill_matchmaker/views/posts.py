@@ -20,6 +20,7 @@ class PostDetailView(LoginRequiredMixin, FormMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["reaction_list"] = self.object.reaction_summary(self.request.user)
+        context["share_url"] = self.request.build_absolute_uri(self.object.get_absolute_url())
 
         # Events are posts too, so check whether this post is an event
         event = Event.objects.filter(pk=self.object.pk).first()

@@ -8,7 +8,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("skill_matchmaker", "0011_rsvp"),
+        ("skill_matchmaker", "0012_rsvp"),
     ]
 
     operations = [

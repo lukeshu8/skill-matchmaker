@@ -23,6 +23,7 @@
         </header>
         <div class="post-detail-content">{{ post.content|linebreaks }}</div>
         {% include "skill_matchmaker/_reactions.html" with reactions=reaction_list %}
+        {% include "skill_matchmaker/_share_button.html" with url=share_url only %}
 
         {% if event %}
             {% include "skill_matchmaker/_rsvps.html" %}
