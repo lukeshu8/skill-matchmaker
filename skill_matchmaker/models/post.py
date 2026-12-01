@@ -3,6 +3,19 @@ from django.db import models
 from django.urls import reverse
 
 
+class PostManager(models.Manager):
+    def search_by_title(self, text: str):
+        """Posts whose title contains each word of the text."""
+        words = text.split()
+        if not words:
+            return self.none()
+
+        posts = self.all()
+        for word in words:
+            posts = posts.filter(title__icontains=word)
+        return posts
+
+
 class Post(models.Model):
     """A post a user writes. Comments, events, and reactions build upon this class."""
 
@@ -16,6 +29,8 @@ class Post(models.Model):
     content = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    objects = PostManager()
 
     class Meta:
         ordering = ["-created_at"]  # posts come back sorted by newest first

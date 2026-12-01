@@ -5,9 +5,7 @@
 {% block content %}
     <h1>Search results for "{{ query }}"</h1>
 
-    <nav class="search-tabs" aria-label="Search results">
-        <a href="{% url 'search_members' %}?q={{ query|urlencode }}" aria-current="page">Members</a>
-    </nav>
+    {% include "skill_matchmaker/_search_tabs.html" %}
 
     {% for member in members %}
         <p>{% include "skill_matchmaker/_member_link.html" with member=member only %}</p>

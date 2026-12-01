@@ -1,11 +1,12 @@
 """Test created by Nathan Hilbert"""
 
 from django.test import TestCase
+from django.urls import reverse
 
-from skill_matchmaker.models import User
+from skill_matchmaker.models import Post, User
 
 
-class SearchByNameBasisPathTests(TestCase):
+class SearchByNameTests(TestCase):
     """Basis path tests for UserManager.search_by_name (SRS 3.1.9 Search Members by Name)."""
 
     def setUp(self):
@@ -33,3 +34,53 @@ class SearchByNameBasisPathTests(TestCase):
     # Basis path 3
     def test_every_word_must_match(self):
         self.assertMatches("doe jane", [self.jane])
+
+
+class SearchByTitleTests(TestCase):
+    """Basis path tests for PostManager.search_by_title (SRS 3.1.10 Search User Posts by Name)."""
+
+    def setUp(self):
+        self.intro = Post.objects.create(title="Intro to Python", content="Basics")
+        self.advanced = Post.objects.create(title="Advanced Python", content="Decorators")
+        Post.objects.create(title="Watercolor painting", content="Brushes")
+
+    def assertMatches(self, text, expected):
+        self.assertCountEqual(Post.objects.search_by_title(text), expected)
+
+    # Basis path 1
+    def test_blank_text_matches_no_posts(self):
+        self.assertMatches("   ", [])
+
+    # Basis path 2
+    def test_one_word_matches_anywhere_in_title(self):
+        self.assertMatches("pYTH", [self.intro, self.advanced])
+
+    # Basis path 3
+    def test_every_word_must_match(self):
+        self.assertMatches("python intro", [self.intro])
+
+
+class SearchViewTests(TestCase):
+    """Basis path tests for SearchView, which opens the first search tab with results."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(email="me@ilstu.edu", first_name="Sam")
+        User.objects.create_user(email="ada@ilstu.edu", first_name="Ada", last_name="Lovelace")
+        Post.objects.create(author=self.user, title="Intro to Python", content="Basics")
+        self.client.force_login(self.user)
+
+    def assertOpens(self, text, url_name):
+        response = self.client.get(reverse("search"), {"q": text})
+        self.assertRedirects(response, f"{reverse(url_name)}?q={text}")
+
+    # Basis path 1
+    def test_member_results_open_members(self):
+        self.assertOpens("ada", "search_members")
+
+    # Basis path 2
+    def test_only_post_results_open_posts(self):
+        self.assertOpens("intro", "search_posts")
+
+    # Basis path 3
+    def test_no_results_open_members(self):
+        self.assertOpens("zzz", "search_members")

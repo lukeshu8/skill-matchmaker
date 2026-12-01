@@ -1,0 +1,31 @@
+{% extends "skill_matchmaker/base.html" %}
+
+{% block title %}Search | Skill Matchmaker{% endblock %}
+
+{% block content %}
+    <h1>Search results for "{{ query }}"</h1>
+
+    {% include "skill_matchmaker/_search_tabs.html" %}
+
+    {% for post in posts %}
+        <p>
+            <a href="{{ post.get_absolute_url }}">{{ post.title }}</a>
+            by {% include "skill_matchmaker/_member_link.html" with member=post.author only %}
+            on <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"F j, Y" }}</time>
+        </p>
+    {% empty %}
+        <p>No posts found</p>
+    {% endfor %}
+
+    {% if is_paginated %}
+        <p>
+            {% if page_obj.has_previous %}
+                <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Previous</a>
+            {% endif %}
+            Page {{ page_obj.number }} of {{ paginator.num_pages }}
+            {% if page_obj.has_next %}
+                <a href="?q={{ query|urlencode }}&amp;page={{ page_obj.next_page_number }}">Next</a>
+            {% endif %}
+        </p>
+    {% endif %}
+{% endblock %}

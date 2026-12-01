@@ -26,7 +26,7 @@ from .views.connections import (
 from .views.event_requests import DismissEventRequestView, EventRequestsView
 from .views.events import RSVPView
 from .views.home import HomeView
-from .views.members import MemberProfileView, RequestEventView, SearchMembersView
+from .views.members import MemberProfileView, RequestEventView
 from .views.posts import (
     PostCreateView,
     PostDeleteView,
@@ -36,6 +36,7 @@ from .views.posts import (
     ReviewEventView,
 )
 from .views.reactions import CommentReactView, ReactView
+from .views.search import SearchMembersView, SearchPostsView, SearchView
 
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
@@ -43,7 +44,9 @@ urlpatterns = [
     path("members/<int:pk>/connect/", ConnectView.as_view(), name="connect"),
     path("members/<int:pk>/request-event/", RequestEventView.as_view(), name="request_event"),
     path("connections/", ConnectionsView.as_view(), name="connections"),
+    path("search/", SearchView.as_view(), name="search"),
     path("search/members/", SearchMembersView.as_view(), name="search_members"),
+    path("search/posts/", SearchPostsView.as_view(), name="search_posts"),
     path("connections/<int:pk>/accept/", AcceptConnectionView.as_view(), name="accept_connection"),
     path("connections/<int:pk>/deny/", DenyConnectionView.as_view(), name="deny_connection"),
     path("event-requests/", EventRequestsView.as_view(), name="event_requests"),
