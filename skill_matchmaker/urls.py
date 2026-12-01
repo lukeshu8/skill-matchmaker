@@ -23,24 +23,42 @@ from .views.connections import (
     ConnectView,
     DenyConnectionView,
 )
+from .views.event_requests import DismissEventRequestView, EventRequestsView
+from .views.events import RSVPView
 from .views.home import HomeView
-from .views.members import MemberProfileView, SearchMembersView
-from .views.posts import PostCreateView, PostDeleteView, PostDetailView, PostUpdateView, ReplyView
+from .views.members import MemberProfileView, RequestEventView, SearchMembersView
+from .views.posts import (
+    PostCreateView,
+    PostDeleteView,
+    PostDetailView,
+    PostUpdateView,
+    ReplyView,
+    ReviewEventView,
+)
 from .views.reactions import CommentReactView, ReactView
 
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
     path("members/<int:pk>/", MemberProfileView.as_view(), name="member_profile"),
     path("members/<int:pk>/connect/", ConnectView.as_view(), name="connect"),
+    path("members/<int:pk>/request-event/", RequestEventView.as_view(), name="request_event"),
     path("connections/", ConnectionsView.as_view(), name="connections"),
     path("search/members/", SearchMembersView.as_view(), name="search_members"),
     path("connections/<int:pk>/accept/", AcceptConnectionView.as_view(), name="accept_connection"),
     path("connections/<int:pk>/deny/", DenyConnectionView.as_view(), name="deny_connection"),
+    path("event-requests/", EventRequestsView.as_view(), name="event_requests"),
+    path(
+        "event-requests/<int:pk>/dismiss/",
+        DismissEventRequestView.as_view(),
+        name="dismiss_event_request",
+    ),
     path("posts/new/", PostCreateView.as_view(), name="create_post"),
     path("posts/<int:pk>/", PostDetailView.as_view(), name="post_detail"),
     path("posts/<int:pk>/delete/", PostDeleteView.as_view(), name="delete_post"),
     path("posts/<int:pk>/edit/", PostUpdateView.as_view(), name="edit_post"),
     path("posts/<int:pk>/react", ReactView.as_view(), name="react"),
+    path("events/<int:pk>/rsvp/", RSVPView.as_view(), name="rsvp"),
+    path("events/<int:pk>/review/", ReviewEventView.as_view(), name="review_event"),
     path(
         "posts/<int:pk>/comments/<int:comment_pk>/reply/",
         ReplyView.as_view(),

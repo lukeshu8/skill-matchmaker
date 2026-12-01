@@ -1,0 +1,15 @@
+<section class="review" aria-labelledby="review-heading">
+    {% if my_review %}
+        <h2 id="review-heading">Your review</h2>
+        <p>You gave the host {{ my_review.get_rating_display }}.</p>
+        {% if my_review.comment %}{{ my_review.comment|linebreaks }}{% endif %}
+    {% elif can_review %}
+        <h2 id="review-heading">Review the host</h2>
+        <p>How was this event?</p>
+        <form method="post" action="{% url 'review_event' event.pk %}">
+            {% csrf_token %}
+            {{ review_form }}
+            <button type="submit">Submit review</button>
+        </form>
+    {% endif %}
+</section>

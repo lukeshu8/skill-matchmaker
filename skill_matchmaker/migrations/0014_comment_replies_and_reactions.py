@@ -7,7 +7,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('skill_matchmaker', '0010_alter_comment_author_alter_post_author'),
+        ('skill_matchmaker', '0013_review'),
     ]
 
     operations = [

@@ -1,10 +1,12 @@
 {# Base template for all of the app's pages. #}
+{% load static %}
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}Skill Matchmaker{% endblock %}</title>
+    <script src="{% static 'skill_matchmaker/share.js' %}" defer></script>
     <style>
       body {
         margin: 0;
@@ -237,6 +239,35 @@
 
       .post-meta {
         color: #c5d2de;
+      }
+
+      .share {
+        align-items: center;
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+      }
+
+      .share-status {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .post-card .share-status {
+        color: #c5d2de;
+      }
+
+      .post-detail .share-status {
+        color: #2f6f3e;
+      }
+
+      .post-card .share-button {
+        background: #fff;
+        color: #17324d;
+      }
+
+      .post-card .share-button:hover {
+        background: #e7eef5;
       }
 
       .post-detail,
@@ -563,6 +594,7 @@
           <a href="{% url 'home' %}">Home</a>
           <a href="{% url 'create_post' %}">+ New post</a>
           <a href="{% url 'connections' %}">Connections</a>
+          <a href="{% url 'event_requests' %}">Event requests</a>
           <a href="{% url 'account_settings' %}">Account</a>
           <span class="nav-user">
             <span class="nav-user-label">Logged in as</span>

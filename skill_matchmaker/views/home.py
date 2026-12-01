@@ -13,4 +13,5 @@ class HomeView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         for post in context["posts"]:
             post.reaction_list = post.reaction_summary(self.request.user)
+            post.share_url = self.request.build_absolute_uri(post.get_absolute_url())
         return context

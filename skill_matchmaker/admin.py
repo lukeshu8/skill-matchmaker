@@ -2,13 +2,16 @@ from django.contrib import admin, messages
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
 from .models import (
+    RSVP,
     Admin,
     CampusLocation,
     Comment,
     Connection,
     Event,
+    EventRequest,
     Post,
     Reaction,
+    Review,
     Skill,
     User,
     UserSkill,
@@ -76,6 +79,12 @@ class EventAdmin(admin.ModelAdmin):
     search_fields = ["title", "content", "author__email", "skill__name"]
 
 
+@admin.register(EventRequest)
+class EventRequestAdmin(admin.ModelAdmin):
+    list_display = ["requester", "host", "skill", "created_at"]
+    search_fields = ["requester__email", "host__email", "skill__name"]
+
+
 @admin.register(CampusLocation)
 class CampusLocationAdmin(admin.ModelAdmin):
     list_display = ["building", "room"]
@@ -94,6 +103,19 @@ class ReactionAdmin(admin.ModelAdmin):
     list_display = ["emoji", "user", "post", "comment", "created_at"]
     list_filter = ["emoji"]
     search_fields = ["user__email", "post__title", "comment__content"]
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ["reviewer", "event", "rating", "created_at"]
+    list_filter = ["rating"]
+    search_fields = ["reviewer__email", "event__title", "comment"]
+
+
+@admin.register(RSVP)
+class RSVPAdmin(admin.ModelAdmin):
+    list_display = ["user", "event", "created_at"]
+    search_fields = ["user__email", "event__title"]
 
 
 @admin.register(Connection)
