@@ -44,6 +44,8 @@ class Comment(models.Model):
     def clean(self):
         super().clean()
         if self.parent_id:
+            if self.pk and self.replies.exists():
+                raise ValidationError({"parent": "A comment with replies can't become a reply."})
             if self.parent_id == self.pk or self.parent.parent_id:
                 raise ValidationError({"parent": "Replies must belong to a top-level comment."})
             if self.parent.post_id != self.post_id:
