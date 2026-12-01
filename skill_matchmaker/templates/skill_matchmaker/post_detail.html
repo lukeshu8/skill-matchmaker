@@ -23,6 +23,7 @@
         </header>
         <div class="post-detail-content">{{ post.content|linebreaks }}</div>
         {% include "skill_matchmaker/_reactions.html" with reactions=reaction_list %}
+        {% include "skill_matchmaker/_share_button.html" with url=share_url only %}
 
         <section class="comments" aria-labelledby="comments-heading">
             <h2 id="comments-heading">Comments</h2>
