@@ -69,10 +69,11 @@ class PostDetailView(LoginRequiredMixin, FormMixin, DetailView):
         return self.form_invalid(form)
 
     def form_valid(self, form):
-        form.instance.post = self.object
-        form.instance.author = self.request.user
-        self.saved_comment = form.save()
+        self.saved_comment = self.save_comment(form.cleaned_data["content"])
         return super().form_valid(form)
+
+    def save_comment(self, content):
+        return self.object.add_comment(self.request.user, content)
 
     def get_success_url(self):
         # Redirecting means refreshing the page won't post the comment twice
@@ -127,9 +128,8 @@ class ReplyView(PostDetailView):
         kwargs["auto_id"] = f"id_reply_{self.reply_target.pk}_%s"
         return kwargs
 
-    def form_valid(self, form):
-        form.instance.parent = self.reply_target.parent or self.reply_target
-        return super().form_valid(form)
+    def save_comment(self, content):
+        return self.object.add_reply(self.reply_target, self.request.user, content)
 
 
 class PostDeleteView(LoginRequiredMixin, DeleteView):
