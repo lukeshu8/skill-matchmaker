@@ -41,6 +41,22 @@ class Post(models.Model):
     def get_absolute_url(self):
         return reverse("post_detail", args=[self.pk])
 
+    def add_comment(self, author, content: str):
+        """Saves a top-level comment on this post. Raises ValidationError if it isn't valid."""
+        return self._save_comment(author, content, parent=None)
+
+    def add_reply(self, target, author, content: str):
+        """Saves a reply under target's top-level comment, so threads stay one level deep."""
+        return self._save_comment(author, content, parent=target.parent or target)
+
+    def _save_comment(self, author, content, parent):
+        from .comment import Comment  # local import avoids circular import
+
+        comment = Comment(post=self, author=author, parent=parent, content=content)
+        comment.full_clean()
+        comment.save()
+        return comment
+
     def reaction_summary(self, user):
         from .reaction import Reaction  # local import avoids circular import
 

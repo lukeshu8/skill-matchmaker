@@ -155,6 +155,44 @@ class CommentThreadTests(TestCase):
         self.assertContains(response, "Reply 5")
 
 
+class PostCommentMethodTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.author = User.objects.create_user(email="author@ilstu.edu")
+        cls.reader = User.objects.create_user(email="reader@ilstu.edu")
+        cls.post = Post.objects.create(author=cls.author, title="Guitar", content="Let's practice")
+
+    def test_add_comment_saves_a_top_level_comment_on_the_post(self):
+        comment = self.post.add_comment(self.reader, "Which chords?")
+        self.assertEqual(
+            (comment.post, comment.author, comment.parent, comment.content),
+            (self.post, self.reader, None, "Which chords?"),
+        )
+        self.assertEqual(list(self.post.comments.all()), [comment])
+
+    def test_add_reply_puts_replies_to_replies_under_the_top_level_comment(self):
+        comment = self.post.add_comment(self.author, "Which chords?")
+        first = self.post.add_reply(comment, self.reader, "C and G")
+        second = self.post.add_reply(first, self.author, "Sounds good")
+        self.assertEqual((first.parent, second.parent), (comment, comment))
+        self.assertEqual(list(comment.replies.all()), [first, second])
+
+    def test_add_comment_and_add_reply_reject_blank_content_without_saving(self):
+        comment = self.post.add_comment(self.author, "Which chords?")
+        with self.assertRaises(ValidationError):
+            self.post.add_comment(self.reader, "")
+        with self.assertRaises(ValidationError):
+            self.post.add_reply(comment, self.reader, "")
+        self.assertEqual(list(self.post.comments.all()), [comment])
+
+    def test_add_reply_rejects_a_comment_from_another_post(self):
+        other = Post.objects.create(author=self.author, title="Piano", content="Scales")
+        elsewhere = other.add_comment(self.author, "Which scales?")
+        with self.assertRaises(ValidationError):
+            self.post.add_reply(elsewhere, self.reader, "C major")
+        self.assertFalse(self.post.comments.exists())
+
+
 class CommentReactionTests(TestCase):
     @classmethod
     def setUpTestData(cls):
