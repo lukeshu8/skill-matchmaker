@@ -139,6 +139,11 @@ class PostDeleteView(LoginRequiredMixin, DeleteView):
     def get_queryset(self):
         return Post.objects.filter(author=self.request.user)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["event"] = Event.objects.filter(pk=self.object.pk).first()
+        return context
+
 
 class PostCreateView(LoginRequiredMixin, CreateView):
     model = Post
