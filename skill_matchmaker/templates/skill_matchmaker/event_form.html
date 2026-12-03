@@ -1,0 +1,13 @@
+{% extends "skill_matchmaker/base.html" %}
+
+{% block title %}Edit event | Skill Matchmaker{% endblock %}
+
+{% block content %}
+    <h1>Edit event</h1>
+    <form class="event-form" method="post">
+        {% csrf_token %}
+        {{ form }}
+        <button type="submit">Save changes</button>
+        <a class="button" href="{{ event.get_absolute_url }}">Cancel</a>
+    </form>
+{% endblock %}

@@ -2,9 +2,21 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from django.views import View
+from django.views.generic import UpdateView
 from django.views.generic.detail import SingleObjectMixin
 
+from ..forms.events import EventForm
 from ..models import RSVP, Event
+
+
+class EventUpdateView(LoginRequiredMixin, UpdateView):
+    """Lets the host edit the event, then returns to its post page."""
+
+    model = Event
+    form_class = EventForm
+
+    def get_queryset(self):
+        return Event.objects.filter(author=self.request.user)
 
 
 class RSVPView(LoginRequiredMixin, SingleObjectMixin, View):
