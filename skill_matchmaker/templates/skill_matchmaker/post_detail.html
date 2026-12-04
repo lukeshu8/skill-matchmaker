@@ -18,10 +18,33 @@
                 <time datetime="{{ post.created_at|date:'c' }}">{{ post.created_at|date:"F j, Y" }}</time>
             </p>
             {% if post.author == user %}
-                <a class="post-detail-edit" href="{% url 'edit_post' post.pk %}">Edit</a>
+                {% if event %}
+                    <a class="post-detail-edit" href="{% url 'edit_event' event.pk %}">Edit</a>
+                {% else %}
+                    <a class="post-detail-edit" href="{% url 'edit_post' post.pk %}">Edit</a>
+                {% endif %}
             {% endif %}
         </header>
         <div class="post-detail-content">{{ post.content|linebreaks }}</div>
+        {% if event %}
+            <section aria-labelledby="event-details-heading">
+                <h2 id="event-details-heading">Event details</h2>
+                <dl>
+                    <dt>Skill</dt>
+                    <dd>{{ event.skill }}</dd>
+                    <dt>Starts</dt>
+                    <dd><time datetime="{{ event.starts_at|date:'c' }}">{{ event.starts_at|date:"F j, Y, g:i a T" }}</time></dd>
+                    {% if event.location %}
+                        <dt>Location</dt>
+                        <dd>{{ event.location }}</dd>
+                    {% endif %}
+                    {% if event.meeting_link %}
+                        <dt>Meeting link</dt>
+                        <dd><a href="{{ event.meeting_link }}">{{ event.meeting_link }}</a></dd>
+                    {% endif %}
+                </dl>
+            </section>
+        {% endif %}
         {% include "skill_matchmaker/_reactions.html" with reactions=reaction_list %}
         {% include "skill_matchmaker/_share_button.html" with url=share_url only %}
 
