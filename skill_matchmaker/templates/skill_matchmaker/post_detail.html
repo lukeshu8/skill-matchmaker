@@ -7,7 +7,7 @@
         <div class="post-detail-actions">
             <a class="post-detail-back" href="{% url 'home' %}">&larr; Back to posts</a>
             {% if post.author == user %}
-                <a class="button post-detail-delete" href="{% url 'delete_post' post.pk %}">Delete page</a>
+                <a class="button post-detail-delete" href="{% url 'delete_post' post.pk %}">{% if event %}Delete event{% else %}Delete page{% endif %}</a>
             {% endif %}
         </div>
         <header>

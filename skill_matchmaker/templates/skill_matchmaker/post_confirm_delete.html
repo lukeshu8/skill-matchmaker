@@ -1,9 +1,12 @@
 {% extends "skill_matchmaker/base.html" %}
 
-{% block title %}Delete post | Skill Matchmaker{% endblock %}
+{% block title %}Delete {% if event %}event{% else %}post{% endif %} | Skill Matchmaker{% endblock %}
 
 {% block content %}
-    <h1>Delete this post?</h1>
+    <h1>Delete this {% if event %}event{% else %}post{% endif %}?</h1>
+    {% if event %}
+        <p>Are you sure? Deleting this event also removes its RSVPs, reviews, comments, and reactions.</p>
+    {% endif %}
     <section class="delete-warning" aria-labelledby="post-title">
         <h2 id="post-title">{{ post.title }}</h2>
         <p>
@@ -20,7 +23,7 @@
     <div class="delete-actions">
         <form class="delete-form" method="post">
             {% csrf_token %}
-            <button type="submit">Delete</button>
+            <button type="submit">{% if event %}Delete event{% else %}Delete{% endif %}</button>
         </form>
         <a class="button" href="{% url 'post_detail' post.pk %}">Cancel</a>
     </div>
